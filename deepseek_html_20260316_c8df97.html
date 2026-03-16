@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram · общий чат</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0e1621;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .messenger {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            max-height: 900px;
+            background: #17212b;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        /* Хедер */
+        .tg-header {
+            background: #17212b;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid #1f2c38;
+            height: 64px;
+        }
+
+        .tg-back-btn {
+            color: #6e8bb8;
+            font-size: 26px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+
+        .tg-back-btn:hover {
+            background: #232e3c;
+        }
+
+        .tg-chat-info {
+            flex: 1;
+        }
+
+        .tg-chat-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tg-chat-title h2 {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .tg-verified {
+            background: #2b5278;
+            color: #ffffff;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .tg-chat-meta {
+            color: #708499;
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        .tg-header-actions {
+            display: flex;
+            gap: 12px;
+            color: #6e8bb8;
+            font-size: 22px;
+        }
+
+        .tg-header-actions span {
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+
+        .tg-header-actions span:hover {
+            background: #232e3c;
+        }
+
+        .tg-user-badge {
+            background: #232e3c;
+            border-radius: 30px;
+            padding: 4px 12px 4px 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #2b3a48;
+            margin: 8px 16px;
+            align-self: flex-end;
+        }
+
+        .tg-user-badge:hover {
+            background: #2b3a48;
+        }
+
+        .tg-user-avatar {
+            background: #2b5278;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        .tg-user-name {
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 14px;
+            max-width: 100px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tg-arrow {
+            color: #708499;
+            font-size: 16px;
+        }
+
+        /* Панель поиска */
+        .tg-search-section {
+            padding: 12px 16px;
+            background: #17212b;
+            border-bottom: 1px solid #1f2c38;
+        }
+
+        .tg-search-container {
+            background: #1f2c38;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            padding: 4px 4px 4px 16px;
+            border: 1px solid #2b3a48;
+        }
+
+        .tg-search-container:focus-within {
+            border-color: #2b5278;
+        }
+
+        .tg-search-icon {
+            color: #708499;
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        .tg-search-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 15px;
+            outline: none;
+            padding: 10px 0;
+        }
+
+        .tg-search-input::placeholder {
+            color: #708499;
+        }
+
+        .tg-search-clear {
+            color: #708499;
+            font-size: 20px;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: 0.2s;
+            background: transparent;
+            border: none;
+        }
+
+        .tg-search-clear:hover {
+            background: #232e3c;
+        }
+
+        .tg-search-results-count {
+            color: #708499;
+            font-size: 13px;
+            margin-top: 8px;
+            padding-left: 8px;
+        }
+
+        /* Область сообщений */
+        .tg-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 12px;
+            background: #0e1621;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            scroll-behavior: smooth;
+        }
+
+        .tg-date-divider {
+            display: flex;
+            justify-content: center;
+            margin: 8px 0;
+        }
+
+        .tg-date-divider span {
+            background: #17212b;
+            color: #708499;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 4px 14px;
+            border-radius: 30px;
+            border: 1px solid #1f2c38;
+        }
+
+        .tg-message-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tg-message-bubble {
+            max-width: 85%;
+            align-self: flex-start;
+            background: #182533;
+            border-radius: 18px 18px 18px 4px;
+            padding: 8px 12px;
+            color: #ffffff;
+            font-size: 15px;
+            line-height: 1.5;
+            word-break: break-word;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+            border: 1px solid #1f2c38;
+        }
+
+        .tg-message-own {
+            align-self: flex-end;
+        }
+
+        .tg-message-own .tg-message-bubble {
+            background: #2b5278;
+            border-radius: 18px 18px 4px 18px;
+            border-color: #366592;
+        }
+
+        .tg-message-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+
+        .tg-message-author {
+            font-weight: 600;
+            color: #6e8bb8;
+        }
+
+        .tg-message-own .tg-message-author {
+            color: #aac7ff;
+        }
+
+        .tg-message-time {
+            color: #708499;
+            font-size: 11px;
+        }
+
+        .tg-message-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+            margin-top: 2px;
+            padding-left: 8px;
+        }
+
+        .tg-message-own .tg-message-footer {
+            justify-content: flex-end;
+        }
+
+        /* Нижняя панель */
+        .tg-footer {
+            background: #17212b;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-top: 1px solid #1f2c38;
+        }
+
+        .tg-attach {
+            color: #6e8bb8;
+            font-size: 24px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+
+        .tg-attach:hover {
+            background: #232e3c;
+        }
+
+        .tg-input-area {
+            flex: 1;
+            background: #1f2c38;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            padding: 4px 4px 4px 16px;
+            border: 1px solid #2b3a48;
+            transition: 0.2s;
+        }
+
+        .tg-input-area:focus-within {
+            border-color: #2b5278;
+        }
+
+        .tg-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 15px;
+            outline: none;
+            padding: 8px 0;
+        }
+
+        .tg-input::placeholder {
+            color: #708499;
+        }
+
+        .tg-emoji, .tg-send {
+            color: #6e8bb8;
+            font-size: 22px;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: 0.2s;
+            background: transparent;
+            border: none;
+        }
+
+        .tg-emoji:hover, .tg-send:hover {
+            background: #232e3c;
+        }
+
+        .tg-send {
+            color: #4faeff;
+            font-size: 20px;
+        }
+
+        .tg-send:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .tg-send:disabled:hover {
+            background: transparent;
+        }
+
+        /* Список пользователей (вкладка) */
+        .tg-users-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 0;
+            background: #0e1621;
+            display: none;
+        }
+
+        .tg-users-list.active {
+            display: block;
+        }
+
+        .tg-user-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            transition: 0.2s;
+            cursor: pointer;
+            border-bottom: 1px solid #1f2c38;
+        }
+
+        .tg-user-item:hover {
+            background: #1f2c38;
+        }
+
+        .tg-user-item-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #2b5278;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #ffffff;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .tg-user-item-info {
+            flex: 1;
+        }
+
+        .tg-user-item-name {
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tg-user-item-status {
+            color: #708499;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tg-status-online {
+            width: 8px;
+            height: 8px;
+            background: #4faeff;
+            border-radius: 50%;
+        }
+
+        .tg-user-item-login {
+            color: #6e8bb8;
+            font-size: 12px;
+            background: #232e3c;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .tg-no-results {
+            text-align: center;
+            color: #708499;
+            padding: 40px 20px;
+            font-size: 15px;
+        }
+
+        /* Вкладки */
+        .tg-tabs {
+            display: flex;
+            background: #17212b;
+            border-bottom: 1px solid #1f2c38;
+        }
+
+        .tg-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            color: #708499;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+
+        .tg-tab.active {
+            color: #4faeff;
+            border-bottom: 2px solid #4faeff;
+        }
+
+        /* Модальное окно */
+        .tg-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .tg-modal {
+            background: #17212b;
+            border-radius: 24px;
+            padding: 28px;
+            max-width: 380px;
+            width: 100%;
+            border: 1px solid #2b3a48;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .tg-modal h2 {
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .tg-modal-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: #1f2c38;
+            border-radius: 30px;
+            padding: 4px;
+        }
+
+        .tg-modal-tab {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #708499;
+            font-weight: 600;
+            font-size: 15px;
+            padding: 10px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tg-modal-tab.active {
+            background: #2b5278;
+            color: #ffffff;
+        }
+
+        .tg-modal-input {
+            width: 100%;
+            background: #1f2c38;
+            border: 1px solid #2b3a48;
+            border-radius: 40px;
+            padding: 14px 18px;
+            color: #ffffff;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 16px;
+            transition: 0.2s;
+        }
+
+        .tg-modal-input:focus {
+            border-color: #2b5278;
+        }
+
+        .tg-modal-input::placeholder {
+            color: #708499;
+        }
+
+        .tg-modal-button {
+            width: 100%;
+            background: #2b5278;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 16px;
+            padding: 14px;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+        }
+
+        .tg-modal-button:hover {
+            background: #366592;
+        }
+
+        .tg-modal-error {
+            color: #ff6b6b;
+            font-size: 14px;
+            margin-top: 12px;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        .tg-modal-link {
+            color: #708499;
+            text-align: center;
+            margin-top: 16px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tg-modal-link:hover {
+            color: #6e8bb8;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Скроллбар */
+        .tg-messages::-webkit-scrollbar,
+        .tg-users-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .tg-messages::-webkit-scrollbar-track,
+        .tg-users-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .tg-messages::-webkit-scrollbar-thumb,
+        .tg-users-list::-webkit-scrollbar-thumb {
+            background: #2b3a48;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="messenger" id="messenger">
+        <!-- Хедер -->
+        <div class="tg-header">
+            <div class="tg-back-btn" id="backBtn" onclick="window.location.reload()">←</div>
+            <div class="tg-chat-info">
+                <div class="tg-chat-title">
+                    <h2 id="chatTitle">Общий чат</h2>
+                    <span class="tg-verified">LIVE</span>
+                </div>
+                <div class="tg-chat-meta" id="onlineCount">0 участников</div>
+            </div>
+            <div class="tg-header-actions">
+                <span>🔍</span>
+                <span>⋮</span>
+            </div>
+        </div>
+
+        <!-- Блок пользователя -->
+        <div class="tg-user-badge hidden" id="userInfoBtn">
+            <span class="tg-user-avatar" id="currentUserAvatar">?</span>
+            <span class="tg-user-name" id="currentUserName">гость</span>
+            <span class="tg-arrow">▼</span>
+        </div>
+
+        <!-- Вкладки: Чат / Пользователи -->
+        <div class="tg-tabs">
+            <div class="tg-tab active" id="chatTab">Чат</div>
+            <div class="tg-tab" id="usersTab">Пользователи</div>
+        </div>
+
+        <!-- Панель поиска (только для вкладки пользователей) -->
+        <div class="tg-search-section hidden" id="searchSection">
+            <div class="tg-search-container">
+                <span class="tg-search-icon">🔍</span>
+                <input type="text" class="tg-search-input" id="searchInput" placeholder="Поиск по имени или логину..." autocomplete="off">
+                <button class="tg-search-clear" id="searchClearBtn">✕</button>
+            </div>
+            <div class="tg-search-results-count" id="searchResultsCount">Найдено: 0</div>
+        </div>
+
+        <!-- Область сообщений (вкладка Чат) -->
+        <div class="tg-messages" id="chatMessages">
+            <div class="tg-date-divider">
+                <span id="todayDate"></span>
+            </div>
+        </div>
+
+        <!-- Список пользователей (вкладка Пользователи) -->
+        <div class="tg-users-list" id="usersList"></div>
+
+        <!-- Нижняя панель (только для вкладки Чат) -->
+        <div class="tg-footer" id="chatFooter">
+            <div class="tg-attach" id="attachBtn" onclick="alert('Демо: прикрепить')">📎</div>
+            <div class="tg-input-area">
+                <input type="text" class="tg-input" id="messageInput" placeholder="Сообщение" disabled>
+                <button class="tg-emoji" onclick="alert('😊 Демо: смайлик')">😊</button>
+                <button class="tg-send" id="sendBtn" disabled>➤</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно авторизации -->
+    <div class="tg-modal-overlay" id="authModal">
+        <div class="tg-modal">
+            <h2 id="modalTitle">🔐 Вход</h2>
+            
+            <div class="tg-modal-tabs">
+                <button class="tg-modal-tab active" id="loginTab">Вход</button>
+                <button class="tg-modal-tab" id="registerTab">Регистрация</button>
+            </div>
+
+            <input type="text" class="tg-modal-input" id="loginInput" placeholder="Логин" autocomplete="off">
+            <input type="password" class="tg-modal-input" id="passwordInput" placeholder="Пароль">
+
+            <button class="tg-modal-button" id="authActionBtn">Войти</button>
+            
+            <div class="tg-modal-error" id="authError"></div>
+            
+            <div class="tg-modal-link" id="switchAuthMode">
+                Нет аккаунта? Зарегистрироваться
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== ДАННЫЕ ====================
+            const USERS_KEY = 'tg_chat_users';
+            const MESSAGES_KEY = 'tg_chat_messages';
+            const CURRENT_USER_KEY = 'tg_current_user';
+
+            // База пользователей
+            let users = JSON.parse(localStorage.getItem(USERS_KEY)) || [
+                { login: 'admin', password: 'admin', name: 'Администратор', online: false },
+                { login: 'alex', password: '123', name: 'Александр', online: true },
+                { login: 'elena', password: '456', name: 'Елена', online: true },
+                { login: 'maksim', password: '789', name: 'Максим', online: false },
+                { login: 'olga', password: '111', name: 'Ольга', online: true },
+                { login: 'dmitry', password: '222', name: 'Дмитрий', online: false },
+                { login: 'tatiana', password: '333', name: 'Татьяна', online: true },
+                { login: 'sergey', password: '444', name: 'Сергей', online: false },
+                { login: 'anna', password: '555', name: 'Анна', online: true },
+                { login: 'pavel', password: '666', name: 'Павел', online: false }
+            ];
+
+            // Сообщения
+            let messages = JSON.parse(localStorage.getItem(MESSAGES_KEY)) || [
+                {
+                    id: '1',
+                    author: 'Администратор',
+                    text: 'Добро пожаловать в общий чат!',
+                    timestamp: Date.now() - 7200000
+                },
+                {
+                    id: '2',
+                    author: 'Администратор',
+                    text: 'Здесь можно общаться с зарегистрированными пользователями.',
+                    timestamp: Date.now() - 7100000
+                }
+            ];
+
+            // Текущий пользователь
+            let currentUser = JSON.parse(localStorage.getItem(CURRENT_USER_KEY)) || null;
+
+            // Поисковый запрос
+            let searchQuery = '';
+
+            // Активная вкладка: 'chat' или 'users'
+            let activeTab = 'chat';
+
+            // ==================== DOM ЭЛЕМЕНТЫ ====================
+            const modal = document.getElementById('authModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const loginTab = document.getElementById('loginTab');
+            const registerTab = document.getElementById('registerTab');
+            const loginInput = document.getElementById('loginInput');
+            const passwordInput = document.getElementById('passwordInput');
+            const authActionBtn = document.getElementById('authActionBtn');
+            const authError = document.getElementById('authError');
+            const switchAuthMode = document.getElementById('switchAuthMode');
+
+            const chatTab = document.getElementById('chatTab');
+            const usersTab = document.getElementById('usersTab');
+            const searchSection = document.getElementById('searchSection');
+            const searchInput = document.getElementById('searchInput');
+            const searchClearBtn = document.getElementById('searchClearBtn');
+            const searchResultsCount = document.getElementById('searchResultsCount');
+            const chatMessages = document.getElementById('chatMessages');
+            const usersList = document.getElementById('usersList');
+            const chatFooter = document.getElementById('chatFooter');
+            const messageInput = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const onlineCountSpan = document.getElementById('onlineCount');
+            const todayDateSpan = document.getElementById('todayDate');
+            const userInfoBtn = document.getElementById('userInfoBtn');
+            const currentUserName = document.getElementById('currentUserName');
+            const currentUserAvatar = document.getElementById('currentUserAvatar');
+            const chatTitle = document.getElementById('chatTitle');
+
+            let authMode = 'login';
+
+            // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+            const today = new Date();
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            todayDateSpan.textContent = today.toLocaleDateString('ru-RU', options).toLowerCase();
+
+            // ==================== ФУНКЦИИ ====================
+            function saveUsers() {
+                localStorage.setItem(USERS_KEY, JSON.stringify(users));
+            }
+
+            function saveMessages() {
+                localStorage.setItem(MESSAGES_KEY, JSON.stringify(messages));
+            }
+
+            function escapeHtml(unsafe) {
+                return unsafe.replace(/[&<>"]/g, function(m) {
+                    if(m === '&') return '&amp;';
+                    if(m === '<') return '&lt;';
+                    if(m === '>') return '&gt;';
+                    if(m === '"') return '&quot;';
+                    return m;
+                });
+            }
+
+            function formatTime(timestamp) {
+                return new Date(timestamp).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            }
+
+            // Фильтрация пользователей по поиску
+            function getFilteredUsers() {
+                if (!searchQuery.trim()) {
+                    return users;
+                }
+                const query = searchQuery.toLowerCase().trim();
+                return users.filter(user => 
+                    user.name.toLowerCase().includes(query) || 
+                    user.login.toLowerCase().includes(query)
+                );
+            }
+
+            // Рендер списка пользователей
+            function renderUsersList() {
+                const filtered = getFilteredUsers();
+                
+                // Обновляем счетчики
+                searchResultsCount.textContent = `Найдено: ${filtered.length}`;
+
+                if (filtered.length === 0) {
+                    usersList.innerHTML = `
+                        <div class="tg-no-results">
+                            🔍 Пользователи не найдены<br>
+                            <span style="font-size: 13px; margin-top: 8px; display: block;">Попробуйте изменить запрос</span>
+                        </div>
+                    `;
+                    return;
+                }
+
+                usersList.innerHTML = filtered.map(user => {
+                    const isCurrent = currentUser && user.login === currentUser.login;
+                    return `
+                        <div class="tg-user-item" onclick="startPrivateChat('${escapeHtml(user.login)}', '${escapeHtml(user.name)}')">
+                            <div class="tg-user-item-avatar">${escapeHtml(user.name.charAt(0).toUpperCase())}</div>
+                            <div class="tg-user-item-info">
+                                <div class="tg-user-item-name">
+                                    ${escapeHtml(user.name)}
+                                    ${isCurrent ? '<span style="color: #4faeff; font-size: 12px;">(это вы)</span>' : ''}
+                                </div>
+                                <div class="tg-user-item-status">
+                                    ${user.online ? '<span class="tg-status-online"></span> онлайн' : 'был(а) недавно'}
+                                    <span class="tg-user-item-login">@${escapeHtml(user.login)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Рендер сообщений
+            function renderMessages() {
+                const sorted = [...messages].sort((a, b) => a.timestamp - b.timestamp);
+                
+                const dateDivider = chatMessages.querySelector('.tg-date-divider');
+                chatMessages.innerHTML = '';
+                if (dateDivider) {
+                    chatMessages.appendChild(dateDivider);
+                } else {
+                    const newDivider = document.createElement('div');
+                    newDivider.className = 'tg-date-divider';
+                    newDivider.innerHTML = `<span>${todayDateSpan.textContent}</span>`;
+                    chatMessages.appendChild(newDivider);
+                }
+
+                sorted.forEach(msg => {
+                    const isOwn = currentUser && msg.author === currentUser.name;
+                    const wrapper = document.createElement('div');
+                    wrapper.className = `tg-message-wrapper ${isOwn ? 'tg-message-own' : ''}`;
+                    
+                    wrapper.innerHTML = `
+                        <div class="tg-message-bubble">
+                            <div class="tg-message-header">
+                                <span class="tg-message-author">${escapeHtml(msg.author)}</span>
+                                <span class="tg-message-time">${formatTime(msg.timestamp)}</span>
+                                ${isOwn ? '<span class="tg-message-status">✓✓</span>' : ''}
+                            </div>
+                            <div>${escapeHtml(msg.text)}</div>
+                        </div>
+                        <div class="tg-message-footer">
+                            ${!isOwn ? '<span class="tg-message-time">доставлено</span>' : ''}
+                        </div>
+                    `;
+                    
+                    chatMessages.appendChild(wrapper);
+                });
+
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // Отправка сообщения
+            function sendMessage(text) {
+                if (!currentUser || !text.trim()) return;
+
+                const newMessage = {
+                    id: Date.now().toString(),
+                    author: currentUser.name,
+                    text: text.trim(),
+                    timestamp: Date.now()
+                };
+
+                messages.push(newMessage);
+                saveMessages();
+                renderMessages();
+            }
+
+            // Начать личный чат (для демо)
+            window.startPrivateChat = function(login, name) {
+                if (!currentUser) {
+                    alert('Сначала войдите в систему');
+                    return;
+                }
+                
+                if (login === currentUser.login) {
+                    alert('Это вы! Нельзя начать чат с самим собой');
+                    return;
+                }
+                
+                alert(`Демо: чат с ${name} (@${login})\n\nВ реальном приложении здесь откроется личный диалог.`);
+                // Переключаемся на вкладку чата
+                setActiveTab('chat');
+            };
+
+            // Обновление онлайн статуса
+            function updateOnlineCount() {
+                const onlineCount = users.filter(u => u.online).length;
+                onlineCountSpan.textContent = `${onlineCount} участников онлайн`;
+            }
+
+            // Обновление UI в зависимости от авторизации
+            function updateUIForUser() {
+                if (currentUser) {
+                    modal.classList.add('hidden');
+                    userInfoBtn.classList.remove('hidden');
+                    currentUserName.textContent = currentUser.name;
+                    currentUserAvatar.textContent = currentUser.name.charAt(0).toUpperCase();
+                    
+                    // Обновляем онлайн статус текущего пользователя
+                    const userIndex = users.findIndex(u => u.login === currentUser.login);
+                    if (userIndex !== -1) {
+                        users[userIndex].online = true;
+                        saveUsers();
+                    }
+                    
+                    messageInput.disabled = false;
+                    messageInput.placeholder = 'Сообщение';
+                    sendBtn.disabled = false;
+                } else {
+                    modal.classList.remove('hidden');
+                    userInfoBtn.classList.add('hidden');
+                    
+                    messageInput.disabled = true;
+                    messageInput.placeholder = 'Войдите, чтобы писать';
+                    sendBtn.disabled = true;
+                }
+                
+                updateOnlineCount();
+                renderUsersList();
+                renderMessages();
+            }
+
+            function setAuthMode(mode) {
+                authMode = mode;
+                if (mode === 'login') {
+                    modalTitle.textContent = '🔐 Вход';
+                    authActionBtn.textContent = 'Войти';
+                    loginTab.classList.add('active');
+                    registerTab.classList.remove('active');
+                    switchAuthMode.textContent = 'Нет аккаунта? Зарегистрироваться';
+                } else {
+                    modalTitle.textContent = '📝 Регистрация';
+                    authActionBtn.textContent = 'Зарегистрироваться';
+                    loginTab.classList.remove('active');
+                    registerTab.classList.add('active');
+                    switchAuthMode.textContent = 'Уже есть аккаунт? Войти';
+                }
+                authError.textContent = '';
+                loginInput.value = '';
+                passwordInput.value = '';
+            }
+
+            function handleLogin() {
+                const login = loginInput.value.trim();
+                const password = passwordInput.value.trim();
+
+                if (!login || !password) {
+                    authError.textContent = 'Заполните все поля';
+                    return;
+                }
+
+                const user = users.find(u => u.login === login && u.password === password);
+                
+                if (user) {
+                    currentUser = { name: user.name, login: user.login };
+                    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(currentUser));
+                    
+                    // Обновляем статус
+                    user.online = true;
+                    saveUsers();
+                    
+                    // Системное сообщение
+                    messages.push({
+                        id: Date.now().toString(),
+                        author: '📢 Система',
+                        text: `${user.name} присоединился к чату`,
+                        timestamp: Date.now()
+                    });
+                    saveMessages();
+                    
+                    updateUIForUser();
+                    setActiveTab('chat');
+                } else {
+                    authError.textContent = 'Неверный логин или пароль';
+                }
+            }
+
+            function handleRegister() {
+                const login = loginInput.value.trim();
+                const password = passwordInput.value.trim();
+
+                if (!login || !password) {
+                    authError.textContent = 'Заполните все поля';
+                    return;
+                }
+
+                if (login.length < 3) {
+                    authError.textContent = 'Логин минимум 3 символа';
+                    return;
+                }
+
+                if (password.length < 3) {
+                    authError.textContent = 'Пароль минимум 3 символа';
+                    return;
+                }
+
+                if (users.some(u => u.login === login)) {
+                    authError.textContent = 'Логин уже существует';
+                    return;
+                }
+
+                const newUser = {
+                    login: login,
+                    password: password,
+                    name: login,
+                    online: true
+                };
+
+                users.push(newUser);
+                saveUsers();
+
+                currentUser = { name: newUser.name, login: newUser.login };
+                localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(currentUser));
+                
+                // Системное сообщение
+                messages.push({
+                    id: Date.now().toString(),
+                    author: '🎉 Система',
+                    text: `Новый пользователь ${newUser.name} присоединился!`,
+                    timestamp: Date.now()
+                });
+                saveMessages();
+                
+                updateUIForUser();
+                setAuthMode('login');
+                setActiveTab('chat');
+            }
+
+            function logout() {
+                if (currentUser) {
+                    const userIndex = users.findIndex(u => u.login === currentUser.login);
+                    if (userIndex !== -1) {
+                        users[userIndex].online = false;
+                        saveUsers();
+                    }
+                    
+                    // Системное сообщение
+                    messages.push({
+                        id: Date.now().toString(),
+                        author: '📢 Система',
+                        text: `${currentUser.name} покинул чат`,
+                        timestamp: Date.now()
+                    });
+                    saveMessages();
+                }
+                
+                currentUser = null;
+                localStorage.removeItem(CURRENT_USER_KEY);
+                updateUIForUser();
+                setAuthMode('login');
+            }
+
+            // Переключение вкладок
+            function setActiveTab(tab) {
+                activeTab = tab;
+                
+                if (tab === 'chat') {
+                    chatTab.classList.add('active');
+                    usersTab.classList.remove('active');
+                    searchSection.classList.add('hidden');
+                    chatMessages.classList.remove('hidden');
+                    usersList.classList.remove('active');
+                    chatFooter.classList.remove('hidden');
+                    chatTitle.textContent = 'Общий чат';
+                    
+                    // Показываем сообщения
+                    chatMessages.style.display = 'flex';
+                    usersList.style.display = 'none';
+                    renderMessages();
+                } else {
+                    chatTab.classList.remove('active');
+                    usersTab.classList.add('active');
+                    searchSection.classList.remove('hidden');
+                    chatMessages.classList.add('hidden');
+                    usersList.classList.add('active');
+                    chatFooter.classList.add('hidden');
+                    chatTitle.textContent = 'Пользователи';
+                    
+                    // Показываем список пользователей
+                    chatMessages.style.display = 'none';
+                    usersList.style.display = 'block';
+                    renderUsersList();
+                }
+            }
+
+            // ==================== СОБЫТИЯ ====================
+            loginTab.addEventListener('click', () => setAuthMode('login'));
+            registerTab.addEventListener('click', () => setAuthMode('register'));
+
+            switchAuthMode.addEventListener('click', () => {
+                setAuthMode(authMode === 'login' ? 'register' : 'login');
+            });
+
+            authActionBtn.addEventListener('click', () => {
+                if (authMode === 'login') handleLogin();
+                else handleRegister();
+            });
+
+            [loginInput, passwordInput].forEach(input => {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') authActionBtn.click();
+                });
+            });
+
+            // Переключение вкладок
+            chatTab.addEventListener('click', () => setActiveTab('chat'));
+            usersTab.addEventListener('click', () => setActiveTab('users'));
+
+            // Поиск
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                renderUsersList();
+            });
+
+            searchClearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                searchQuery = '';
+                renderUsersList();
+                searchInput.focus();
+            });
+
+            // Отправка сообщений
+            messageInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && currentUser && messageInput.value.trim()) {
+                    e.preventDefault();
+                    sendMessage(messageInput.value);
+                    messageInput.value = '';
+                }
+            });
+
+            sendBtn.addEventListener('click', () => {
+                if (currentUser && messageInput.value.trim()) {
+                    sendMessage(messageInput.value);
+                    messageInput.value = '';
+                }
+            });
+
+            userInfoBtn.addEventListener('click', () => {
+                if (confirm('Выйти из аккаунта?')) {
+                    logout();
+                }
+            });
+
+            // Инициализация
+            if (currentUser) {
+                updateUIForUser();
+            } else {
+                setAuthMode('login');
+                updateUIForUser();
+            }
+            
+            setActiveTab('chat');
+
+            // Сохраняем при закрытии
+            window.addEventListener('beforeunload', () => {
+                if (currentUser) {
+                    const userIndex = users.findIndex(u => u.login === currentUser.login);
+                    if (userIndex !== -1) {
+                        users[userIndex].online = false;
+                        saveUsers();
+                    }
+                }
+                saveMessages();
+            });
+
+            // Имитация онлайн статуса
+            setInterval(() => {
+                if (currentUser) {
+                    users.forEach(user => {
+                        if (user.login !== currentUser.login) {
+                            // Случайно меняем статус для демо
+                            if (Math.random() > 0.7) {
+                                user.online = !user.online;
+                            }
+                        }
+                    });
+                    renderUsersList();
+                    updateOnlineCount();
+                }
+            }, 15000);
+        })();
+    </script>
+</body>
+</html>
